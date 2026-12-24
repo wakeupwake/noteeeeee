@@ -105,6 +105,50 @@ final class StorageAndExportTests: XCTestCase {
         XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
     }
 
+    func testMovingANoteBetweenFoldersPreservesIdentityAndOtherRecords() throws {
+        let attachment = NoteAttachment(kind: .drawing, fileName: "same.jpg")
+        let note = Note(title: "Move me", body: "Text", isReadOnly: true, attachments: [attachment])
+        let outside = Note(title: "Stay", body: "Same")
+        let source = NoteFolder(name: "Source", notes: [note])
+        let target = NoteFolder(name: "Target", notes: [])
+        let archived = Note(title: "Legacy archive", body: "Same")
+        let trash = DeletedNote(note: Note(title: "Trash", body: "Same"), deletedAt: Date())
+        let initial = State(personalEntries: [.note(outside), .folder(source), .folder(target)], archivedNotes: [archived], recentlyDeleted: [trash])
+        try JSONEncoder().encode(initial).write(to: stateURL)
+
+        let store = NotesStore(documentsDirectory: directory)
+        XCTAssertTrue(try store.move(noteID: note.id, into: target.id))
+        let reloaded = NotesStore(documentsDirectory: directory)
+        var expectedSource = source
+        expectedSource.notes = []
+        var expectedTarget = target
+        expectedTarget.notes = [note]
+        XCTAssertEqual(reloaded.personalEntries, [.note(outside), .folder(expectedSource), .folder(expectedTarget)])
+        XCTAssertEqual(reloaded.archivedNotes, [archived])
+        XCTAssertEqual(reloaded.recentlyDeleted, [trash])
+
+        let saved = try Data(contentsOf: stateURL)
+        XCTAssertFalse(try reloaded.move(noteID: note.id, into: target.id))
+        XCTAssertFalse(try reloaded.move(noteID: note.id, into: UUID()))
+        XCTAssertFalse(try reloaded.move(noteID: trash.id, into: target.id))
+        XCTAssertEqual(try Data(contentsOf: stateURL), saved)
+    }
+
+    func testMovingLooseOrArchivedNotesDoesNotLeaveDuplicates() throws {
+        let loose = Note(title: "Loose", body: "Text")
+        let archived = Note(title: "Archived", body: "Other text")
+        var folder = NoteFolder(name: "Target", notes: [])
+        let initial = State(personalEntries: [.note(loose), .folder(folder)], archivedNotes: [archived], recentlyDeleted: [])
+        try JSONEncoder().encode(initial).write(to: stateURL)
+        let store = NotesStore(documentsDirectory: directory)
+        XCTAssertTrue(try store.move(noteID: loose.id, into: folder.id))
+        XCTAssertTrue(try store.move(noteID: archived.id, into: folder.id))
+        folder.notes = [loose, archived]
+        let reloaded = NotesStore(documentsDirectory: directory)
+        XCTAssertEqual(reloaded.personalEntries, [.folder(folder)])
+        XCTAssertTrue(reloaded.archivedNotes.isEmpty)
+    }
+
     private struct State: Codable {
         var personalEntries: [VaultEntry]
         var archivedNotes: [Note]

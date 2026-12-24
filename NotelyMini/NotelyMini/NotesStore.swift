@@ -56,6 +56,42 @@ final class NotesStore {
         } else {
             next.personalEntries.insert(.note(Note(title: title, body: body)), at: 0)
         }
+        try persist(next)
+    }
+
+    @discardableResult
+    func move(noteID: UUID, into folderID: UUID) throws -> Bool {
+        if let loadError { throw loadError }
+        var next = state
+        guard let targetIndex = next.personalEntries.firstIndex(where: { $0.id == folderID }),
+              case .folder(var target) = next.personalEntries[targetIndex],
+              !target.notes.contains(where: { $0.id == noteID }) else { return false }
+
+        let note: Note
+        if let index = next.personalEntries.firstIndex(where: { $0.id == noteID }),
+           case .note(let loose) = next.personalEntries[index] {
+            note = loose
+            next.personalEntries.remove(at: index)
+        } else if let index = next.personalEntries.firstIndex(where: { entry in
+            if case .folder(let folder) = entry { return folder.notes.contains { $0.id == noteID } }
+            return false
+        }), case .folder(var source) = next.personalEntries[index],
+            let noteIndex = source.notes.firstIndex(where: { $0.id == noteID }) {
+            note = source.notes.remove(at: noteIndex)
+            next.personalEntries[index] = .folder(source)
+        } else if let index = next.archivedNotes.firstIndex(where: { $0.id == noteID }) {
+            note = next.archivedNotes.remove(at: index)
+        } else {
+            return false
+        }
+        guard let updatedTargetIndex = next.personalEntries.firstIndex(where: { $0.id == folderID }) else { return false }
+        target.notes.append(note)
+        next.personalEntries[updatedTargetIndex] = .folder(target)
+        try persist(next)
+        return true
+    }
+
+    private func persist(_ next: State) throws {
         try JSONEncoder().encode(next).write(to: fileURL, options: .atomic)
         state = next
     }

@@ -11,6 +11,14 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: NotelyMini
+    info:
+      path: Support/Info.plist
+      properties:
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.notely.mini.note-drag
+            UTTypeDescription: noteeeee note drag
+            UTTypeConformsTo:
+              - public.data
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.notely.mini

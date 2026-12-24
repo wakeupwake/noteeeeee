@@ -79,14 +79,15 @@ final class WritingTests: XCTestCase {
         writeNote(first, body: "First batch body", in: app)
         writeNote(second, body: "Second batch body", in: app)
 
-        let select = app.buttons["select-notes"]
-        XCTAssertTrue(select.waitForExistence(timeout: 5))
-        select.tap()
+        XCTAssertFalse(app.buttons["select-notes"].exists)
+        let firstRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", first)).firstMatch
+        let secondRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", second)).firstMatch
+        firstRow.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).press(forDuration: 0.6)
         let export = app.buttons["bulk-export"]
-        XCTAssertTrue(export.exists)
-        XCTAssertFalse(export.isEnabled)
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", first)).firstMatch.tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", second)).firstMatch.tap()
+        XCTAssertTrue(export.waitForExistence(timeout: 5), "Hold the right half to start selecting")
+        XCTAssertTrue(firstRow.isSelected)
+        secondRow.tap()
+        XCTAssertTrue(secondRow.isSelected)
         XCTAssertTrue(export.isEnabled)
         export.tap()
 
@@ -94,7 +95,8 @@ final class WritingTests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 12), "One Files picker should export both selected notes")
         XCTAssertTrue(save.isEnabled)
         save.tap()
-        XCTAssertTrue(select.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["new-note"].waitForExistence(timeout: 10))
+        XCTAssertFalse(export.exists)
     }
 
     private func writeNote(_ title: String, body: String, in app: XCUIApplication) {
