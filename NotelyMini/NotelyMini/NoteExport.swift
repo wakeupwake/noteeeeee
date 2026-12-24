@@ -40,3 +40,67 @@ struct NoteExport: FileDocument {
         FileWrapper(regularFileWithContents: Data(text.utf8))
     }
 }
+
+struct MarkdownBatch: Identifiable {
+    private let directory: URL
+    var id: URL { directory }
+    let files: [URL]
+
+    init(notes: [Note], parentDirectory: URL = FileManager.default.temporaryDirectory) throws {
+        let directory = parentDirectory.appendingPathComponent("noteeeee-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        var names: Set<String> = []
+        var files: [URL] = []
+        do {
+            for note in notes {
+                let export = NoteExport(title: note.title, body: note.body)
+                var name = "\(export.filename).md"
+                var suffix = 2
+                while !names.insert(name.folding(options: [.caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))).inserted {
+                    name = "\(export.filename) (\(suffix)).md"
+                    suffix += 1
+                }
+                let url = directory.appendingPathComponent(name)
+                try Data(export.text.utf8).write(to: url, options: .atomic)
+                files.append(url)
+            }
+        } catch {
+            try? FileManager.default.removeItem(at: directory)
+            throw error
+        }
+        self.directory = directory
+        self.files = files
+    }
+
+    func removeFiles() {
+        try? FileManager.default.removeItem(at: directory)
+    }
+}
+
+struct MarkdownFilesPicker: UIViewControllerRepresentable {
+    let files: [URL]
+    let onFinish: (Bool) -> Void
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forExporting: files, asCopy: true)
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ picker: UIDocumentPickerViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onFinish: (Bool) -> Void
+        init(onFinish: @escaping (Bool) -> Void) { self.onFinish = onFinish }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            onFinish(!urls.isEmpty)
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            onFinish(false)
+        }
+    }
+}

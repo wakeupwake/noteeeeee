@@ -92,6 +92,19 @@ final class StorageAndExportTests: XCTestCase {
         XCTAssertLessThan(export.filename.utf8.count, 200)
     }
 
+    func testBatchWritesSeparateFilesAndKeepsSameNameNotes() throws {
+        let batch = try MarkdownBatch(notes: [
+            Note(title: "Draft", body: "First body"),
+            Note(title: "draft", body: "Second body"),
+            Note(title: "Draft (2)", body: "Third body")
+        ], parentDirectory: directory)
+        XCTAssertEqual(batch.files.map(\.lastPathComponent), ["Draft.md", "draft (2).md", "Draft (2) (2).md"])
+        let files = try batch.files.map { try String(contentsOf: $0, encoding: .utf8) }
+        XCTAssertEqual(files, ["# Draft\n\nFirst body", "# draft\n\nSecond body", "# Draft \\(2\\)\n\nThird body"])
+        batch.removeFiles()
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+    }
+
     private struct State: Codable {
         var personalEntries: [VaultEntry]
         var archivedNotes: [Note]

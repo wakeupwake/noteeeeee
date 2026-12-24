@@ -59,6 +59,53 @@ final class WritingTests: XCTestCase {
         XCTAssertEqual(editor.value as? String, "Export this draft")
     }
 
+    func testHomeUsesBrandAndKeepsRecentlyDeletedVisible() {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["noteeeee"].waitForExistence(timeout: 5))
+        let trash = app.buttons["recently-deleted"]
+        for _ in 0..<12 where !trash.isHittable { app.swipeUp() }
+        XCTAssertTrue(trash.isHittable)
+        trash.tap()
+        XCTAssertTrue(app.navigationBars["Recently Deleted"].waitForExistence(timeout: 5))
+    }
+
+    func testSelectTwoNotesAndExportThemTogether() {
+        let app = XCUIApplication()
+        app.launch()
+        let suffix = String(UUID().uuidString.prefix(8))
+        let first = "Batch A \(suffix)"
+        let second = "Batch B \(suffix)"
+        writeNote(first, body: "First batch body", in: app)
+        writeNote(second, body: "Second batch body", in: app)
+
+        let select = app.buttons["select-notes"]
+        XCTAssertTrue(select.waitForExistence(timeout: 5))
+        select.tap()
+        let export = app.buttons["bulk-export"]
+        XCTAssertTrue(export.exists)
+        XCTAssertFalse(export.isEnabled)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", first)).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", second)).firstMatch.tap()
+        XCTAssertTrue(export.isEnabled)
+        export.tap()
+
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 12), "One Files picker should export both selected notes")
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        XCTAssertTrue(select.waitForExistence(timeout: 10))
+    }
+
+    private func writeNote(_ title: String, body: String, in app: XCUIApplication) {
+        openNewNote(in: app)
+        app.textFields["note-title"].tap()
+        app.textFields["note-title"].typeText(title)
+        app.textViews["note-body"].tap()
+        app.textViews["note-body"].typeText(body)
+        app.buttons["note-done"].tap()
+    }
+
     private func openNewNote(in app: XCUIApplication) {
         let newNote = app.buttons["new-note"]
         XCTAssertTrue(newNote.waitForExistence(timeout: 5), "Notes should be the launch screen, with a direct New Note button")
