@@ -1,0 +1,100 @@
+import Foundation
+import XCTest
+@testable import NotelyMini
+
+final class StorageAndExportTests: XCTestCase {
+    private var directory: URL!
+    private var stateURL: URL { directory.appendingPathComponent("notely-mini.json") }
+
+    override func setUpWithError() throws {
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try FileManager.default.removeItem(at: directory)
+    }
+
+    func testOpeningAndEditingPreserveFolderArchiveTrashAndAttachmentBytes() throws {
+        let attachment = NoteAttachment(kind: .drawing, fileName: "fixture.jpg")
+        let folderNote = Note(title: "Folder note", body: "Original", attachments: [attachment])
+        let archived = Note(title: "Archived", body: "Still here")
+        let deleted = DeletedNote(
+            note: Note(title: "Deleted", body: "Still here too", attachments: [attachment]),
+            deletedAt: Date(timeIntervalSinceReferenceDate: 0)
+        )
+        let folder = NoteFolder(name: "Folder", notes: [folderNote])
+        let fixture = State(personalEntries: [.folder(folder)], archivedNotes: [archived], recentlyDeleted: [deleted])
+        let original = try JSONEncoder().encode(fixture)
+        try original.write(to: stateURL)
+        let attachments = directory.appendingPathComponent("Attachments")
+        try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: false)
+        let drawing = attachments.appendingPathComponent(attachment.fileName)
+        let drawingBytes = Data([1, 2, 3])
+        try drawingBytes.write(to: drawing)
+
+        let store = NotesStore(documentsDirectory: directory)
+        XCTAssertEqual(store.recentlyDeleted, [deleted])
+        XCTAssertEqual(try Data(contentsOf: stateURL), original)
+        try store.save(title: folderNote.title, body: "Edited", for: folderNote.id)
+
+        let reloaded = try JSONDecoder().decode(State.self, from: Data(contentsOf: stateURL))
+        var editedFolder = folder
+        editedFolder.notes[0].body = "Edited"
+        XCTAssertEqual(reloaded.personalEntries, [.folder(editedFolder)])
+        XCTAssertEqual(reloaded.archivedNotes, [archived])
+        XCTAssertEqual(reloaded.recentlyDeleted, [deleted])
+        XCTAssertEqual(try Data(contentsOf: drawing), drawingBytes)
+    }
+
+    func testLegacyNoteArrayLoadsWithoutRewrite() throws {
+        let entries: [VaultEntry] = [.note(Note(title: "Legacy", body: "Text"))]
+        let original = try JSONEncoder().encode(entries)
+        try original.write(to: stateURL)
+        let store = NotesStore(documentsDirectory: directory)
+        XCTAssertEqual(store.personalEntries, entries)
+        XCTAssertEqual(try Data(contentsOf: stateURL), original)
+    }
+
+    func testUnreadableStoreCannotBeOverwrittenWithNewNote() throws {
+        let original = Data("not JSON".utf8)
+        try original.write(to: stateURL)
+        let store = NotesStore(documentsDirectory: directory)
+        XCTAssertNotNil(store.loadError)
+        XCTAssertThrowsError(try store.save(title: "New", body: "Text"))
+        XCTAssertEqual(try Data(contentsOf: stateURL), original)
+    }
+
+    func testMarkdownExportPreservesUnicodeAndBodyMarkdown() {
+        let export = NoteExport(title: "Заметка", body: "Первый абзац\n\n- café ☕️")
+        XCTAssertEqual(export.text, "# Заметка\n\nПервый абзац\n\n- café ☕️")
+        XCTAssertEqual(export.filename, "Заметка")
+        XCTAssertEqual(NoteExport.markdown.preferredFilenameExtension, "md")
+    }
+
+    func testMultilineTitleCannotChangeHowMarkdownBodyIsRendered() {
+        let export = NoteExport(title: "Literal *title*\n```\nA & B", body: "- First item\n- Second item")
+        XCTAssertEqual(export.text, "# Literal \\*title\\* \\`\\`\\` A \\& B\n\n- First item\n- Second item")
+    }
+
+    func testUntitledMarkdownDoesNotAddHeading() {
+        let export = NoteExport(title: " \n", body: "Body only")
+        XCTAssertEqual(export.text, "Body only")
+        XCTAssertEqual(export.filename, "Note")
+    }
+
+    func testMarkdownFilenameIsSafeAndBounded() {
+        let export = NoteExport(title: "../foo:bar\n" + String(repeating: "🐈", count: 100), body: "")
+        XCTAssertFalse(export.filename.contains("/"))
+        XCTAssertFalse(export.filename.contains(":"))
+        XCTAssertFalse(export.filename.contains("\n"))
+        XCTAssertFalse(export.filename.hasPrefix("."))
+        XCTAssertLessThan(export.filename.utf8.count, 200)
+    }
+
+    private struct State: Codable {
+        var personalEntries: [VaultEntry]
+        var archivedNotes: [Note]
+        var recentlyDeleted: [DeletedNote]
+    }
+}

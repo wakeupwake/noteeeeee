@@ -1,0 +1,538 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1B213A37FBB370732A550433 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91EA2B10C7D9D903026826B6 /* ContentView.swift */; };
+		40D22D8A17A7A4B3189F9D22 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0363B4F914657F1E1F1084BB /* Models.swift */; };
+		41E4FB4F1F6F005EA9BF2280 /* StorageAndExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02189984AF1EB0DC5033B2E5 /* StorageAndExportTests.swift */; };
+		5494D5FDFA70A8FD1513385B /* NotesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2476ED2F4F26DC03B5B27D6B /* NotesStore.swift */; };
+		56FB362ACB79158BDFD42BA5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 92F3CC54A667AB47D35939BE /* Assets.xcassets */; };
+		6362E7229CE84CE14DE23B68 /* NoteExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C6B34792C5B1757D46C9990 /* NoteExport.swift */; };
+		86EA941E2C598888597D18EE /* WritingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34DF78917F8541619F6B786 /* WritingTests.swift */; };
+		9905F56F4A090F16837E1667 /* NoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4693EBA09E46CCA53279E0 /* NoteView.swift */; };
+		E1FB326A602BA9A8F5A6B1A7 /* NotelyMiniApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040CC5A7465F0C33C73716D7 /* NotelyMiniApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		240E5770D8D9C7C1CE388262 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD108F182A2F2A3340939BBF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9F3868F3315F057FDAA41998;
+			remoteInfo = NotelyMini;
+		};
+		4CDB0CEC1D364D0B256CD792 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD108F182A2F2A3340939BBF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9F3868F3315F057FDAA41998;
+			remoteInfo = NotelyMini;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		02189984AF1EB0DC5033B2E5 /* StorageAndExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageAndExportTests.swift; sourceTree = "<group>"; };
+		0363B4F914657F1E1F1084BB /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		040CC5A7465F0C33C73716D7 /* NotelyMiniApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotelyMiniApp.swift; sourceTree = "<group>"; };
+		1806C30A6587C84FD0C28E21 /* NotelyMiniTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NotelyMiniTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2476ED2F4F26DC03B5B27D6B /* NotesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesStore.swift; sourceTree = "<group>"; };
+		3577956FACA19ACB0FFA2025 /* NotelyMiniUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NotelyMiniUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C6B34792C5B1757D46C9990 /* NoteExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteExport.swift; sourceTree = "<group>"; };
+		91EA2B10C7D9D903026826B6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		92F3CC54A667AB47D35939BE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9C4693EBA09E46CCA53279E0 /* NoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteView.swift; sourceTree = "<group>"; };
+		D34DF78917F8541619F6B786 /* WritingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WritingTests.swift; sourceTree = "<group>"; };
+		EE7129C0C866AC3C967A93D6 /* NotelyMini.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NotelyMini.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		066E7DD6B37B7D99FB8C39F0 = {
+			isa = PBXGroup;
+			children = (
+				5E8027B21D8C36B8002FF56A /* NotelyMini */,
+				682F5841C30E40509FFFED30 /* NotelyMiniTests */,
+				B4151BDC02B85A46F4D52F4F /* NotelyMiniUITests */,
+				A8CEE71A9CC808C8F837260A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5E8027B21D8C36B8002FF56A /* NotelyMini */ = {
+			isa = PBXGroup;
+			children = (
+				92F3CC54A667AB47D35939BE /* Assets.xcassets */,
+				91EA2B10C7D9D903026826B6 /* ContentView.swift */,
+				0363B4F914657F1E1F1084BB /* Models.swift */,
+				8C6B34792C5B1757D46C9990 /* NoteExport.swift */,
+				040CC5A7465F0C33C73716D7 /* NotelyMiniApp.swift */,
+				2476ED2F4F26DC03B5B27D6B /* NotesStore.swift */,
+				9C4693EBA09E46CCA53279E0 /* NoteView.swift */,
+			);
+			path = NotelyMini;
+			sourceTree = "<group>";
+		};
+		682F5841C30E40509FFFED30 /* NotelyMiniTests */ = {
+			isa = PBXGroup;
+			children = (
+				02189984AF1EB0DC5033B2E5 /* StorageAndExportTests.swift */,
+			);
+			path = NotelyMiniTests;
+			sourceTree = "<group>";
+		};
+		A8CEE71A9CC808C8F837260A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EE7129C0C866AC3C967A93D6 /* NotelyMini.app */,
+				1806C30A6587C84FD0C28E21 /* NotelyMiniTests.xctest */,
+				3577956FACA19ACB0FFA2025 /* NotelyMiniUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B4151BDC02B85A46F4D52F4F /* NotelyMiniUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D34DF78917F8541619F6B786 /* WritingTests.swift */,
+			);
+			path = NotelyMiniUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0F93AD60B07B60C9076551C4 /* NotelyMiniTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 97118DB71F99A19F06284913 /* Build configuration list for PBXNativeTarget "NotelyMiniTests" */;
+			buildPhases = (
+				9010BCF21EC7C598EF197CCC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				88F07701815FA63863328346 /* PBXTargetDependency */,
+			);
+			name = NotelyMiniTests;
+			packageProductDependencies = (
+			);
+			productName = NotelyMiniTests;
+			productReference = 1806C30A6587C84FD0C28E21 /* NotelyMiniTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		9F3868F3315F057FDAA41998 /* NotelyMini */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D314519522BFE92FD54E5C37 /* Build configuration list for PBXNativeTarget "NotelyMini" */;
+			buildPhases = (
+				D94CABD5B1E67C06AD381601 /* Sources */,
+				F19A00493350B2BAB01CD317 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NotelyMini;
+			packageProductDependencies = (
+			);
+			productName = NotelyMini;
+			productReference = EE7129C0C866AC3C967A93D6 /* NotelyMini.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A1E25E87CD4B30199403D8CA /* NotelyMiniUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB8599DD714AEC184E702133 /* Build configuration list for PBXNativeTarget "NotelyMiniUITests" */;
+			buildPhases = (
+				0C07F68C695F4F9929E7DF5F /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AC3C1859009F5D333F9272E0 /* PBXTargetDependency */,
+			);
+			name = NotelyMiniUITests;
+			packageProductDependencies = (
+			);
+			productName = NotelyMiniUITests;
+			productReference = 3577956FACA19ACB0FFA2025 /* NotelyMiniUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AD108F182A2F2A3340939BBF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					9F3868F3315F057FDAA41998 = {
+						DevelopmentTeam = 8BYDHZ4DT2;
+						ProvisioningStyle = Automatic;
+					};
+					A1E25E87CD4B30199403D8CA = {
+						TestTargetID = 9F3868F3315F057FDAA41998;
+					};
+				};
+			};
+			buildConfigurationList = 4F44E70C19333301A6A287D6 /* Build configuration list for PBXProject "NotelyMini" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 066E7DD6B37B7D99FB8C39F0;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A8CEE71A9CC808C8F837260A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9F3868F3315F057FDAA41998 /* NotelyMini */,
+				0F93AD60B07B60C9076551C4 /* NotelyMiniTests */,
+				A1E25E87CD4B30199403D8CA /* NotelyMiniUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F19A00493350B2BAB01CD317 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				56FB362ACB79158BDFD42BA5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0C07F68C695F4F9929E7DF5F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86EA941E2C598888597D18EE /* WritingTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9010BCF21EC7C598EF197CCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41E4FB4F1F6F005EA9BF2280 /* StorageAndExportTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D94CABD5B1E67C06AD381601 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B213A37FBB370732A550433 /* ContentView.swift in Sources */,
+				40D22D8A17A7A4B3189F9D22 /* Models.swift in Sources */,
+				6362E7229CE84CE14DE23B68 /* NoteExport.swift in Sources */,
+				9905F56F4A090F16837E1667 /* NoteView.swift in Sources */,
+				E1FB326A602BA9A8F5A6B1A7 /* NotelyMiniApp.swift in Sources */,
+				5494D5FDFA70A8FD1513385B /* NotesStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		88F07701815FA63863328346 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9F3868F3315F057FDAA41998 /* NotelyMini */;
+			targetProxy = 4CDB0CEC1D364D0B256CD792 /* PBXContainerItemProxy */;
+		};
+		AC3C1859009F5D333F9272E0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9F3868F3315F057FDAA41998 /* NotelyMini */;
+			targetProxy = 240E5770D8D9C7C1CE388262 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		156176B141D8DC3FF5677D2B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notely.NotelyMiniUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = NotelyMini;
+			};
+			name = Release;
+		};
+		1C1283A801A1F0A025D4CD50 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		454895CEA384425B317F51FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5951E94156E954597A0E369A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8BYDHZ4DT2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Note-ly";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDarkContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.notely.mini;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7BFA7663A5D7B565B1B01022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notely.NotelyMiniTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NotelyMini.app/NotelyMini";
+			};
+			name = Release;
+		};
+		8A1F4F9103ADBF0F74F9D935 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notely.NotelyMiniUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = NotelyMini;
+			};
+			name = Debug;
+		};
+		B6529921B937855B2B66A1F3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notely.NotelyMiniTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NotelyMini.app/NotelyMini";
+			};
+			name = Debug;
+		};
+		C65B3F3F6E07193B7C727917 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8BYDHZ4DT2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Note-ly";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDarkContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.notely.mini;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4F44E70C19333301A6A287D6 /* Build configuration list for PBXProject "NotelyMini" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C1283A801A1F0A025D4CD50 /* Debug */,
+				454895CEA384425B317F51FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		97118DB71F99A19F06284913 /* Build configuration list for PBXNativeTarget "NotelyMiniTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B6529921B937855B2B66A1F3 /* Debug */,
+				7BFA7663A5D7B565B1B01022 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BB8599DD714AEC184E702133 /* Build configuration list for PBXNativeTarget "NotelyMiniUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8A1F4F9103ADBF0F74F9D935 /* Debug */,
+				156176B141D8DC3FF5677D2B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D314519522BFE92FD54E5C37 /* Build configuration list for PBXNativeTarget "NotelyMini" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5951E94156E954597A0E369A /* Debug */,
+				C65B3F3F6E07193B7C727917 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AD108F182A2F2A3340939BBF /* Project object */;
+}
