@@ -61,34 +61,58 @@ final class NotesStore {
 
     @discardableResult
     func move(noteID: UUID, into folderID: UUID) throws -> Bool {
+        try move(noteIDs: [noteID], into: folderID)
+    }
+
+    @discardableResult
+    func move(noteIDs: Set<UUID>, into folderID: UUID) throws -> Bool {
         if let loadError { throw loadError }
         var next = state
-        guard let targetIndex = next.personalEntries.firstIndex(where: { $0.id == folderID }),
-              case .folder(var target) = next.personalEntries[targetIndex],
-              !target.notes.contains(where: { $0.id == noteID }) else { return false }
-
-        let note: Note
-        if let index = next.personalEntries.firstIndex(where: { $0.id == noteID }),
-           case .note(let loose) = next.personalEntries[index] {
-            note = loose
-            next.personalEntries.remove(at: index)
-        } else if let index = next.personalEntries.firstIndex(where: { entry in
-            if case .folder(let folder) = entry { return folder.notes.contains { $0.id == noteID } }
-            return false
-        }), case .folder(var source) = next.personalEntries[index],
-            let noteIndex = source.notes.firstIndex(where: { $0.id == noteID }) {
-            note = source.notes.remove(at: noteIndex)
-            next.personalEntries[index] = .folder(source)
-        } else if let index = next.archivedNotes.firstIndex(where: { $0.id == noteID }) {
-            note = next.archivedNotes.remove(at: index)
-        } else {
-            return false
-        }
-        guard let updatedTargetIndex = next.personalEntries.firstIndex(where: { $0.id == folderID }) else { return false }
-        target.notes.append(note)
-        next.personalEntries[updatedTargetIndex] = .folder(target)
+        guard let entry = next.personalEntries.first(where: { $0.id == folderID }),
+              case .folder(var target) = entry else { return false }
+        let moving = extract(noteIDs.subtracting(target.notes.map(\.id)), from: &next)
+        guard !moving.isEmpty, let targetIndex = next.personalEntries.firstIndex(where: { $0.id == folderID }) else { return false }
+        target.notes.append(contentsOf: moving)
+        next.personalEntries[targetIndex] = .folder(target)
         try persist(next)
         return true
+    }
+
+    func delete(noteIDs: Set<UUID>, at date: Date = Date()) throws {
+        if let loadError { throw loadError }
+        var next = state
+        let notes = extract(noteIDs, from: &next)
+        guard !notes.isEmpty else { return }
+        next.recentlyDeleted.insert(contentsOf: notes.map { DeletedNote(note: $0, deletedAt: date) }, at: 0)
+        try persist(next)
+    }
+
+    func restore(noteID: UUID) throws {
+        if let loadError { throw loadError }
+        var next = state
+        guard let index = next.recentlyDeleted.firstIndex(where: { $0.id == noteID }) else { return }
+        let entry = next.recentlyDeleted.remove(at: index)
+        next.personalEntries.insert(.note(entry.note), at: 0)
+        try persist(next)
+    }
+
+    private func extract(_ ids: Set<UUID>, from snapshot: inout State) -> [Note] {
+        var extracted: [Note] = []
+        func take(_ note: Note) -> Bool {
+            guard ids.contains(note.id) else { return false }
+            extracted.append(note)
+            return true
+        }
+        snapshot.personalEntries = snapshot.personalEntries.compactMap { entry in
+            switch entry {
+            case .note(let note): return take(note) ? nil : entry
+            case .folder(var folder):
+                folder.notes.removeAll(where: take)
+                return .folder(folder)
+            }
+        }
+        snapshot.archivedNotes.removeAll(where: take)
+        return extracted
     }
 
     private func persist(_ next: State) throws {

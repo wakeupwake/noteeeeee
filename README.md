@@ -1,6 +1,6 @@
 # noteeeee
 
-An iPhone notebook for writing and exporting Markdown. Tap **+** to write, **Done** to save, or the export button in a note to save a UTF-8 `.md` file in Files. To export several notes, hold the right half of a note, then tap other notes and use **Export**. Each note becomes a separate file. To move a note into a folder, hold its left half and drag it onto the folder.
+An iPhone notebook for writing and exporting Markdown. Tap **+** to write, **Done** to save, or the export button in a note to save a UTF-8 `.md` file in Files. Hold the right half of a note to select it and tap other notes to add them. Export saves one `.md` per note. The trash button moves the selection to **Recently Deleted**, where a note can be restored to the main list. To move one note or the whole selection into a folder, hold the left half of a selected note and drag it onto the folder. Pull down to refresh the list.
 
 Folders can collapse. Previously archived notes appear in the main list; **Recently Deleted** is still separate. The existing note records and attachment files are left in place. Markdown export includes text only.
 

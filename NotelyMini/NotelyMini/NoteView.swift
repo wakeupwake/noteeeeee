@@ -64,6 +64,12 @@ struct NoteView: View {
             .navigationTitle(isDeleted ? "Recently Deleted" : note == nil ? "New Note" : "Note")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if isDeleted, let note {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Restore") { restore(note.id) }
+                            .accessibilityIdentifier("restore-note")
+                    }
+                }
                 if !isReadOnly {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel", action: cancel)
@@ -108,6 +114,15 @@ struct NoteView: View {
 
     private func cancel() {
         if hasChanges { confirmDiscard = true } else { dismiss() }
+    }
+
+    private func restore(_ id: UUID) {
+        do {
+            try store.restore(noteID: id)
+            dismiss()
+        } catch {
+            self.error = error.localizedDescription
+        }
     }
 
     private func finish() {

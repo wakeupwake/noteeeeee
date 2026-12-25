@@ -99,6 +99,28 @@ final class WritingTests: XCTestCase {
         XCTAssertFalse(export.exists)
     }
 
+    func testHoldRightThenDeleteMovesNoteToRecentlyDeleted() {
+        let app = XCUIApplication()
+        app.launch()
+        let title = "Delete \(UUID().uuidString.prefix(8))"
+        writeNote(title, body: "Keep me recoverable", in: app)
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).press(forDuration: 0.6)
+        let trash = app.buttons["bulk-delete"]
+        XCTAssertTrue(trash.waitForExistence(timeout: 4))
+        XCTAssertLessThan(trash.frame.midX, app.buttons["bulk-export"].frame.midX)
+        trash.tap()
+        app.buttons["Move to Recently Deleted"].tap()
+        XCTAssertFalse(row.exists)
+        let recentlyDeleted = app.buttons["recently-deleted"]
+        for _ in 0..<12 where !recentlyDeleted.isHittable { app.swipeUp() }
+        recentlyDeleted.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        app.buttons["restore-note"].tap()
+        XCTAssertFalse(row.exists)
+    }
+
     private func writeNote(_ title: String, body: String, in app: XCUIApplication) {
         openNewNote(in: app)
         app.textFields["note-title"].tap()

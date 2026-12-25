@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var dropTarget: UUID?
     @State private var batch: MarkdownBatch?
     @State private var issue: Issue?
+    @State private var confirmingDelete = false
     @AppStorage("collapsedFolderIDs") private var collapsedFolderIDs = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var titleCollapseOffset = 48.0
@@ -62,8 +63,12 @@ struct ContentView: View {
                         .accessibilityIdentifier("cancel-selection")
                     }
                 }
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
                     if selecting {
+                        Button(role: .destructive) { confirmingDelete = true } label: {
+                            Label("Delete Selected", systemImage: "trash")
+                        }
+                        .accessibilityIdentifier("bulk-delete")
                         Button(action: exportSelected) {
                             Label("Export Selected", systemImage: "square.and.arrow.up")
                         }
@@ -90,6 +95,10 @@ struct ContentView: View {
                 if exported { endSelection() }
             }
             .onDisappear { prepared.removeFiles() }
+        }
+        .confirmationDialog("Delete selected notes?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Move to Recently Deleted", role: .destructive, action: deleteSelected)
+            Button("Cancel", role: .cancel) {}
         }
         .alert(item: $issue) { issue in
             Alert(title: Text(issue.title), message: Text(issue.message), dismissButton: .default(Text("OK")))
@@ -131,15 +140,11 @@ struct ContentView: View {
                 }
                 ForEach(folders) { folder in folderSection(folder) }
                 NavigationLink(value: Destination.recentlyDeleted) {
-                    HStack {
-                        Text("Recently Deleted").font(.body)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                    }
-                    .frame(minHeight: 50)
-                    .padding(.horizontal, 18)
-                    .contentShape(Rectangle())
-                    .background(cardBackground)
+                    Text("Recently Deleted")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, 18)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(selecting)
@@ -148,6 +153,7 @@ struct ContentView: View {
             .padding(.horizontal, 18)
             .padding(.top, 5)
             .padding(.bottom, 24)
+            .background(RefreshHint())
             .onGeometryChange(for: Bool.self) { geometry in
                 geometry.frame(in: .named("notes-viewport")).minY <= -titleCollapseOffset
             } action: { collapsed in
@@ -155,6 +161,18 @@ struct ContentView: View {
             }
         }
         .coordinateSpace(name: "notes-viewport")
+        .scrollBounceBehavior(.always)
+        .refreshable { refreshNotes() }
+    }
+
+    @MainActor private func refreshNotes() {
+        let reloaded = NotesStore()
+        if let error = reloaded.loadError {
+            issue = Issue(title: "Couldn't refresh notes", message: error.localizedDescription)
+        } else {
+            store = reloaded
+            selected.formIntersection((looseNotes + folders.flatMap(\.notes)).map(\.id))
+        }
     }
 
     private func setTitleCollapsed(_ collapsed: Bool) {
@@ -166,7 +184,7 @@ struct ContentView: View {
     private func folderSection(_ folder: NoteFolder) -> some View {
         let isCollapsed = folderIsCollapsed(folder.id)
         let isTarget = dropTarget == folder.id
-        return VStack(alignment: .leading, spacing: 5) {
+        return VStack(alignment: .leading, spacing: 0) {
             Button {
                 withAnimation(motion) { setFolder(folder.id, collapsed: !isCollapsed) }
             } label: {
@@ -179,7 +197,7 @@ struct ContentView: View {
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(isTarget ? Color.accentColor : Color.secondary)
-                .frame(minHeight: 35)
+                .frame(minHeight: 48)
                 .padding(.horizontal, 18)
                 .contentShape(Rectangle())
             }
@@ -187,18 +205,18 @@ struct ContentView: View {
             .accessibilityIdentifier("folder-\(folder.name)")
             .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
             if !isCollapsed && !folder.notes.isEmpty {
-                noteCard(folder.notes)
+                Divider().padding(.horizontal, 18).accessibilityHidden(true)
+                noteRows(folder.notes)
                     .transition(.opacity.combined(with: .offset(y: -5)))
             }
         }
-        .background {
-            if isTarget {
-                RoundedRectangle(cornerRadius: 24).fill(Color.accentColor.opacity(0.12))
-            }
+        .background(cardBackground)
+        .overlay {
+            if isTarget { cardShape.fill(Color.accentColor.opacity(0.12)).allowsHitTesting(false) }
         }
+        .clipShape(cardShape)
         .dropDestination(for: NoteDrag.self) { items, _ in
-            guard let item = items.first, !selecting else { return false }
-            return move(item.id, into: folder.id)
+            move(Set(items.flatMap(\.ids)), into: folder.id)
         } isTargeted: { hovering in
             withAnimation(chrome) {
                 if hovering { dropTarget = folder.id }
@@ -226,11 +244,17 @@ struct ContentView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var cardBackground: some View {
-        RoundedRectangle(cornerRadius: 24).fill(Color(uiColor: .secondarySystemGroupedBackground))
-    }
+    private var cardShape: RoundedRectangle { RoundedRectangle(cornerRadius: 24) }
+
+    private var cardBackground: some View { cardShape.fill(Color(uiColor: .secondarySystemGroupedBackground)) }
 
     private func noteCard(_ notes: [Note], isDeleted: Bool = false) -> some View {
+        noteRows(notes, isDeleted: isDeleted)
+            .background(cardBackground)
+            .clipShape(cardShape)
+    }
+
+    private func noteRows(_ notes: [Note], isDeleted: Bool = false) -> some View {
         VStack(spacing: 0) {
             ForEach(notes) { note in
                 row(note, isDeleted: isDeleted)
@@ -239,8 +263,6 @@ struct ContentView: View {
                 }
             }
         }
-        .background(cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
     }
 
     private func row(_ note: Note, isDeleted: Bool) -> some View {
@@ -252,29 +274,29 @@ struct ContentView: View {
                 if isDeleted {
                     rowHitArea.onTapGesture { activate(note, isDeleted: true) }
                 } else {
-                    HStack(spacing: 0) {
-                        if selecting || folders.isEmpty {
-                            rowHitArea.onTapGesture { activate(note) }
-                        } else {
-                            rowHitArea.onTapGesture { activate(note) }
-                                .draggable(NoteDrag(id: note.id)) {
-                                    noteLabel(note)
-                                        .frame(width: 224)
-                                        .background(cardBackground)
-                                        .clipShape(RoundedRectangle(cornerRadius: 24))
-                                }
-                        }
-                        rowHitArea.gesture(
-                            LongPressGesture(minimumDuration: 0.38, maximumDistance: 12)
-                                .exclusively(before: TapGesture())
-                                .onEnded { value in
-                                    switch value {
-                                    case .first(true): toggleSelection(note.id)
-                                    case .second: activate(note)
-                                    default: break
+                    GeometryReader { geometry in
+                        HStack(spacing: 0) {
+                            if folders.isEmpty || (selecting && !isSelected) {
+                                rowHitArea.onTapGesture { activate(note) }
+                            } else {
+                                let ids: Set<UUID> = isSelected ? selected : [note.id]
+                                rowHitArea.onTapGesture { activate(note) }
+                                    .draggable(NoteDrag(ids: Array(ids))) {
+                                        dragPreview(note, count: ids.count, width: geometry.size.width)
                                     }
-                                }
-                        )
+                            }
+                            rowHitArea.gesture(
+                                LongPressGesture(minimumDuration: 0.38, maximumDistance: 12)
+                                    .exclusively(before: TapGesture())
+                                    .onEnded { value in
+                                        switch value {
+                                        case .first(true): toggleSelection(note.id)
+                                        case .second: activate(note)
+                                        default: break
+                                        }
+                                    }
+                            )
+                        }
                     }
                     .accessibilityHidden(true)
                 }
@@ -292,6 +314,32 @@ struct ContentView: View {
 
     private var rowHitArea: some View {
         Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+    }
+
+    private func dragPreview(_ note: Note, count: Int, width: CGFloat) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title(for: note)).font(.title2.weight(.semibold)).lineLimit(1)
+                if !note.body.isEmpty {
+                    Text(note.body).font(.body).foregroundStyle(.secondary).lineLimit(2)
+                }
+            }
+            Spacer(minLength: 0)
+            if count > 1 {
+                Text("\(count)")
+                    .font(.system(.caption, design: .rounded).weight(.bold))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(.quaternary, in: Capsule())
+            }
+        }
+        .fontDesign(.rounded)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 15)
+        .frame(width: max(1, width))
+        .background(cardBackground)
+        .clipShape(cardShape)
+        .contentShape(.dragPreview, cardShape)
     }
 
     private func noteLabel(_ note: Note, showSelection: Bool = false, isSelected: Bool = false) -> some View {
@@ -346,6 +394,15 @@ struct ContentView: View {
 
     private func endSelection() { withAnimation(chrome) { selected.removeAll() } }
 
+    private func deleteSelected() {
+        do {
+            try withAnimation(motion) { try store.delete(noteIDs: selected) }
+            endSelection()
+        } catch {
+            issue = Issue(title: "Couldn't delete notes", message: error.localizedDescription)
+        }
+    }
+
     private func exportSelected() {
         let notes = (looseNotes + folders.flatMap(\.notes)).filter { selected.contains($0.id) }
         guard !notes.isEmpty else { return }
@@ -363,12 +420,13 @@ struct ContentView: View {
         collapsedFolderIDs = ids.sorted().joined(separator: ",")
     }
 
-    private func move(_ noteID: UUID, into folderID: UUID) -> Bool {
+    private func move(_ noteIDs: Set<UUID>, into folderID: UUID) -> Bool {
         do {
             return try withAnimation(motion) {
                 dropTarget = nil
-                guard try store.move(noteID: noteID, into: folderID) else { return false }
+                guard try store.move(noteIDs: noteIDs, into: folderID) else { return false }
                 setFolder(folderID, collapsed: false)
+                selected.subtract(noteIDs)
                 return true
             }
         } catch {
@@ -390,8 +448,83 @@ struct ContentView: View {
     }
 }
 
+// Keep the hint in the UIKit scroll view so it can update during touch tracking.
+private struct RefreshHint: UIViewRepresentable {
+    func makeUIView(context: Context) -> Probe { Probe() }
+    func updateUIView(_ uiView: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        private let quips = ["release it already", "it's enough", "alright stop it"]
+        private var nextQuip = 0
+        private var startTimer: Timer?
+        private weak var scroll: UIScrollView?
+        private let label = UILabel()
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            scroll?.panGestureRecognizer.removeTarget(self, action: #selector(trackPull))
+            endPull()
+            label.removeFromSuperview()
+            scroll = nil
+            guard window != nil else { return }
+            var ancestor = superview
+            while let view = ancestor, !(view is UIScrollView) { ancestor = view.superview }
+            guard let scroll = ancestor as? UIScrollView else { return }
+            self.scroll = scroll
+            label.textAlignment = .center
+            label.textColor = .secondaryLabel
+            let base = UIFont.preferredFont(forTextStyle: .caption1)
+            if let rounded = base.fontDescriptor.withDesign(.rounded) {
+                label.font = UIFont(descriptor: rounded, size: 0)
+            } else {
+                label.font = base
+            }
+            label.adjustsFontForContentSizeCategory = true
+            label.isUserInteractionEnabled = false
+            label.accessibilityIdentifier = "refresh-quip"
+            scroll.addSubview(label)
+            scroll.panGestureRecognizer.addTarget(self, action: #selector(trackPull))
+        }
+
+        @objc private func trackPull() {
+            guard let scroll,
+                  scroll.panGestureRecognizer.state == .changed,
+                  scroll.contentOffset.y < -scroll.adjustedContentInset.top - 64 else {
+                endPull()
+                return
+            }
+            placeHint(in: scroll)
+            guard startTimer == nil else { return }
+            let timer = Timer(timeInterval: 2.4, repeats: false) { [weak self] _ in
+                MainActor.assumeIsolated { self?.showHint() }
+            }
+            startTimer = timer
+            RunLoop.main.add(timer, forMode: .common)
+        }
+
+        private func placeHint(in scroll: UIScrollView) {
+            let y = scroll.bounds.minY + scroll.adjustedContentInset.top
+            label.frame = CGRect(x: scroll.bounds.minX, y: y, width: scroll.bounds.width, height: 20)
+        }
+
+        private func showHint() {
+            guard let scroll, scroll.panGestureRecognizer.state == .changed else { return }
+            placeHint(in: scroll)
+            label.text = quips[nextQuip]
+            label.isHidden = false
+            nextQuip = (nextQuip + 1) % quips.count
+        }
+
+        private func endPull() {
+            startTimer?.invalidate()
+            startTimer = nil
+            label.isHidden = true
+        }
+    }
+}
+
 private struct NoteDrag: Codable, Transferable {
-    let id: UUID
+    let ids: [UUID]
     private static let type = UTType(exportedAs: "com.notely.mini.note-drag", conformingTo: .data)
 
     static var transferRepresentation: some TransferRepresentation {

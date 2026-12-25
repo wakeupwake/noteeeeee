@@ -149,6 +149,38 @@ final class StorageAndExportTests: XCTestCase {
         XCTAssertTrue(reloaded.archivedNotes.isEmpty)
     }
 
+    func testBatchMoveAndSoftDeletePreserveNotesAndAttachments() throws {
+        let attachment = NoteAttachment(kind: .photo, fileName: "original.jpg")
+        let loose = Note(title: "Loose", body: "A", attachments: [attachment])
+        let archived = Note(title: "Archived", body: "B", isReadOnly: true)
+        let kept = Note(title: "Stay", body: "C")
+        var folder = NoteFolder(name: "Target", notes: [kept])
+        let fixture = State(personalEntries: [.note(loose), .folder(folder)], archivedNotes: [archived], recentlyDeleted: [])
+        try JSONEncoder().encode(fixture).write(to: stateURL)
+        let attachments = directory.appendingPathComponent("Attachments")
+        try FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: false)
+        let file = attachments.appendingPathComponent(attachment.fileName)
+        let bytes = Data([1, 2, 3])
+        try bytes.write(to: file)
+
+        let store = NotesStore(documentsDirectory: directory)
+        XCTAssertTrue(try store.move(noteIDs: [loose.id, archived.id, kept.id], into: folder.id))
+        folder.notes = [kept, loose, archived]
+        XCTAssertEqual(store.personalEntries, [.folder(folder)])
+        XCTAssertTrue(store.archivedNotes.isEmpty)
+        let deletionDate = Date(timeIntervalSinceReferenceDate: 10)
+        try store.delete(noteIDs: [loose.id, archived.id], at: deletionDate)
+        try store.delete(noteIDs: [loose.id], at: deletionDate)
+        folder.notes = [kept]
+        let reloaded = NotesStore(documentsDirectory: directory)
+        XCTAssertEqual(reloaded.personalEntries, [.folder(folder)])
+        XCTAssertEqual(reloaded.recentlyDeleted, [loose, archived].map { DeletedNote(note: $0, deletedAt: deletionDate) })
+        try reloaded.restore(noteID: loose.id)
+        XCTAssertEqual(reloaded.personalEntries, [.note(loose), .folder(folder)])
+        XCTAssertEqual(reloaded.recentlyDeleted.map(\.note), [archived])
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+    }
+
     private struct State: Codable {
         var personalEntries: [VaultEntry]
         var archivedNotes: [Note]
