@@ -96,6 +96,23 @@ final class NotesStore {
         try persist(next)
     }
 
+    func deleteFolder(id: UUID) throws {
+        if let loadError { throw loadError }
+        var next = state
+        guard let index = next.personalEntries.firstIndex(where: { $0.id == id }),
+              case .folder(let folder) = next.personalEntries[index] else { return }
+        next.personalEntries.replaceSubrange(index...index, with: folder.notes.map(VaultEntry.note))
+        try persist(next)
+    }
+
+    func permanentlyDelete(noteID: UUID) throws {
+        if let loadError { throw loadError }
+        var next = state
+        guard let index = next.recentlyDeleted.firstIndex(where: { $0.id == noteID }) else { return }
+        next.recentlyDeleted.remove(at: index)
+        try persist(next)
+    }
+
     private func extract(_ ids: Set<UUID>, from snapshot: inout State) -> [Note] {
         var extracted: [Note] = []
         func take(_ note: Note) -> Bool {

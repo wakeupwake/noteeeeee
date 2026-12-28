@@ -181,6 +181,43 @@ final class StorageAndExportTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: file), bytes)
     }
 
+    func testDeletingFolderPromotesItsNotesWithoutChangingThem() throws {
+        let note = Note(title: "Keep me", body: "Original", isReadOnly: true,
+                        attachments: [NoteAttachment(kind: .drawing, fileName: "original.jpg")])
+        let folder = NoteFolder(name: "Remove me", notes: [note])
+        let otherFolder = NoteFolder(name: "Keep folder", notes: [])
+        let trash = DeletedNote(note: Note(title: "Trash", body: "Unchanged"), deletedAt: Date())
+        let initial = State(personalEntries: [.folder(folder), .folder(otherFolder)], archivedNotes: [], recentlyDeleted: [trash])
+        try JSONEncoder().encode(initial).write(to: stateURL)
+
+        let store = NotesStore(documentsDirectory: directory)
+        try store.deleteFolder(id: folder.id)
+        let saved = NotesStore(documentsDirectory: directory)
+        XCTAssertEqual(saved.personalEntries, [.note(note), .folder(otherFolder)])
+        XCTAssertEqual(saved.recentlyDeleted, [trash])
+        let data = try Data(contentsOf: stateURL)
+        try saved.deleteFolder(id: note.id)
+        XCTAssertEqual(try Data(contentsOf: stateURL), data)
+    }
+
+    func testPermanentDeletionOnlyRemovesTheRequestedTrashEntry() throws {
+        let deleted = DeletedNote(note: Note(title: "Remove me", body: "Gone"), deletedAt: Date())
+        let otherDeleted = DeletedNote(note: Note(title: "Keep me", body: "Trash"), deletedAt: Date())
+        let active = Note(title: "Active", body: "Keep")
+        let archive = Note(title: "Archive", body: "Keep")
+        let initial = State(personalEntries: [.note(active)], archivedNotes: [archive], recentlyDeleted: [deleted, otherDeleted])
+        try JSONEncoder().encode(initial).write(to: stateURL)
+
+        let store = NotesStore(documentsDirectory: directory)
+        try store.permanentlyDelete(noteID: active.id)
+        try store.permanentlyDelete(noteID: deleted.id)
+        try store.restore(noteID: deleted.id)
+        let saved = NotesStore(documentsDirectory: directory)
+        XCTAssertEqual(saved.personalEntries, [.note(active)])
+        XCTAssertEqual(saved.archivedNotes, [archive])
+        XCTAssertEqual(saved.recentlyDeleted, [otherDeleted])
+    }
+
     private struct State: Codable {
         var personalEntries: [VaultEntry]
         var archivedNotes: [Note]

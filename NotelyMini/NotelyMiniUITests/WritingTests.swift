@@ -121,6 +121,35 @@ final class WritingTests: XCTestCase {
         XCTAssertFalse(row.exists)
     }
 
+    func testPermanentlyDeletingFromTrashRequiresConfirmation() {
+        let app = XCUIApplication()
+        app.launch()
+        let title = "Purge \(UUID().uuidString.prefix(8))"
+        writeNote(title, body: "Test only", in: app)
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).press(forDuration: 0.6)
+        app.buttons["bulk-delete"].tap()
+        app.buttons["Move to Recently Deleted"].tap()
+        let trash = app.buttons["recently-deleted"]
+        for _ in 0..<12 where !trash.isHittable { app.swipeUp() }
+        XCTAssertTrue(trash.isHittable)
+        trash.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let delete = app.buttons["permanent-delete"]
+        delete.tap()
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(delete.isHittable)
+        delete.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Delete Permanently", "permanent-delete")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(delete.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Recently Deleted"].exists)
+        XCTAssertFalse(row.exists)
+    }
+
     private func writeNote(_ title: String, body: String, in app: XCUIApplication) {
         openNewNote(in: app)
         app.textFields["note-title"].tap()

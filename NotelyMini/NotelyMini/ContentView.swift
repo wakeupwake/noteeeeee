@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var batch: MarkdownBatch?
     @State private var issue: Issue?
     @State private var confirmingDelete = false
+    @State private var folderToDelete: NoteFolder?
     @AppStorage("collapsedFolderIDs") private var collapsedFolderIDs = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var titleCollapseOffset = 48.0
@@ -100,6 +101,15 @@ struct ContentView: View {
             Button("Move to Recently Deleted", role: .destructive, action: deleteSelected)
             Button("Cancel", role: .cancel) {}
         }
+        .alert("Delete this folder?", isPresented: Binding(
+            get: { folderToDelete != nil },
+            set: { if !$0 { folderToDelete = nil } }
+        ), presenting: folderToDelete) { folder in
+            Button("Delete Folder", role: .destructive) { deleteFolder(folder.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { folder in
+            if !folder.notes.isEmpty { Text("Its notes will stay in the main list.") }
+        }
         .alert(item: $issue) { issue in
             Alert(title: Text(issue.title), message: Text(issue.message), dismissButton: .default(Text("OK")))
         }
@@ -186,7 +196,7 @@ struct ContentView: View {
         let isTarget = dropTarget == folder.id
         return VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(motion) { setFolder(folder.id, collapsed: !isCollapsed) }
+                setFolder(folder.id, collapsed: !isCollapsed)
             } label: {
                 HStack {
                     Text(folder.name).font(.subheadline.weight(.semibold))
@@ -204,12 +214,24 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("folder-\(folder.name)")
             .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
-            if !isCollapsed && !folder.notes.isEmpty {
-                Divider().padding(.horizontal, 18).accessibilityHidden(true)
-                noteRows(folder.notes)
-                    .transition(.opacity.combined(with: .offset(y: -5)))
+            .contextMenu {
+                Button(role: .destructive) { folderToDelete = folder } label: {
+                    Label("Delete Folder", systemImage: "trash")
+                }
+            }
+            if !folder.notes.isEmpty {
+                FolderReveal(progress: isCollapsed ? 0 : 1) {
+                    VStack(spacing: 0) {
+                        Divider().padding(.horizontal, 18).accessibilityHidden(true)
+                        noteRows(folder.notes)
+                    }
+                }
+                .clipped()
+                .allowsHitTesting(!isCollapsed)
+                .accessibilityHidden(isCollapsed)
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.32), value: isCollapsed)
         .background(cardBackground)
         .overlay {
             if isTarget { cardShape.fill(Color.accentColor.opacity(0.12)).allowsHitTesting(false) }
@@ -394,6 +416,17 @@ struct ContentView: View {
 
     private func endSelection() { withAnimation(chrome) { selected.removeAll() } }
 
+    private func deleteFolder(_ id: UUID) {
+        do {
+            try withAnimation(motion) {
+                try store.deleteFolder(id: id)
+                setFolder(id, collapsed: false)
+            }
+        } catch {
+            issue = Issue(title: "Couldn't delete folder", message: error.localizedDescription)
+        }
+    }
+
     private func deleteSelected() {
         do {
             try withAnimation(motion) { try store.delete(noteIDs: selected) }
@@ -445,6 +478,25 @@ struct ContentView: View {
         let id = UUID()
         let title: String
         let message: String
+    }
+}
+
+// Measure the fully laid-out rows, but report only the currently revealed height.
+private struct FolderReveal: Layout {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(.init(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: size.width, height: size.height * min(1, max(0, progress)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: .init(width: bounds.width, height: nil))
     }
 }
 

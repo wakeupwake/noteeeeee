@@ -10,6 +10,7 @@ struct NoteView: View {
     @State private var export: NoteExport?
     @State private var isExporting = false
     @State private var confirmDiscard = false
+    @State private var confirmPermanentDelete = false
     @State private var error: String?
 
     init(store: NotesStore, note: Note?, isDeleted: Bool) {
@@ -76,6 +77,12 @@ struct NoteView: View {
                     }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
+                    if isDeleted && note != nil {
+                        Button(role: .destructive) { confirmPermanentDelete = true } label: {
+                            Label("Delete Permanently", systemImage: "trash")
+                        }
+                        .accessibilityIdentifier("permanent-delete")
+                    }
                     Button {
                         export = NoteExport(title: title, body: text)
                         isExporting = true
@@ -100,6 +107,12 @@ struct NoteView: View {
                 Button("Discard Changes", role: .destructive) { dismiss() }
                 Button("Keep Writing", role: .cancel) {}
             }
+            .alert("Delete this note permanently?", isPresented: $confirmPermanentDelete) {
+                Button("Delete Permanently", role: .destructive, action: permanentlyDelete)
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This note can’t be restored.")
+            }
             .alert("Couldn't complete the action", isPresented: Binding(
                 get: { error != nil },
                 set: { if !$0 { error = nil } }
@@ -119,6 +132,16 @@ struct NoteView: View {
     private func restore(_ id: UUID) {
         do {
             try store.restore(noteID: id)
+            dismiss()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func permanentlyDelete() {
+        guard isDeleted, let note else { return }
+        do {
+            try store.permanentlyDelete(noteID: note.id)
             dismiss()
         } catch {
             self.error = error.localizedDescription
