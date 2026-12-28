@@ -9,6 +9,8 @@ struct ContentView: View {
     @State private var collapsedTitle = false
     @State private var quipIndex = -1
     @State private var selected = Set<UUID>()
+    @State private var selectedTrash = Set<UUID>()
+    @State private var trashDeletion: TrashDeletion?
     @State private var dropTarget: UUID?
     @State private var batch: MarkdownBatch?
     @State private var issue: Issue?
@@ -264,6 +266,54 @@ struct ContentView: View {
         .fontDesign(.rounded)
         .navigationTitle("Recently Deleted")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if !selectedTrash.isEmpty {
+                    Button(action: clearTrashSelection) {
+                        Label("Cancel Selection", systemImage: "xmark")
+                    }
+                    .accessibilityIdentifier("cancel-trash-selection")
+                }
+                Button(role: .destructive, action: requestTrashDeletion) {
+                    Label(selectedTrash.isEmpty ? "Delete All" : "Delete Selected", systemImage: "trash")
+                }
+                .accessibilityIdentifier("trash-delete")
+                .disabled(store.recentlyDeleted.isEmpty)
+            }
+        }
+        .alert("Delete notes permanently?", isPresented: Binding(
+            get: { trashDeletion != nil },
+            set: { if !$0 { trashDeletion = nil } }
+        ), presenting: trashDeletion) { request in
+            Button(request.all ? "Delete All" : "Delete Selected", role: .destructive) {
+                permanentlyDelete(request)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { request in
+            Text("\(request.ids.count) notes will be deleted permanently and can’t be restored.")
+        }
+        .onDisappear(perform: clearTrashSelection)
+    }
+
+    private func requestTrashDeletion() {
+        let available = Set(store.recentlyDeleted.map(\.id))
+        let all = selectedTrash.isEmpty
+        let ids = all ? available : selectedTrash.intersection(available)
+        guard !ids.isEmpty else { return }
+        trashDeletion = TrashDeletion(ids: ids, all: all)
+    }
+
+    private func permanentlyDelete(_ request: TrashDeletion) {
+        do {
+            try withAnimation(motion) { try store.permanentlyDelete(noteIDs: request.ids) }
+            clearTrashSelection()
+        } catch {
+            issue = Issue(title: "Couldn't delete notes", message: error.localizedDescription)
+        }
+    }
+
+    private func clearTrashSelection() {
+        withAnimation(chrome) { selectedTrash.removeAll() }
     }
 
     private var cardShape: RoundedRectangle { RoundedRectangle(cornerRadius: 24) }
@@ -289,12 +339,17 @@ struct ContentView: View {
 
     private func row(_ note: Note, isDeleted: Bool) -> some View {
         let title = title(for: note)
-        let isSelected = !isDeleted && selected.contains(note.id)
-        return noteLabel(note, showSelection: selecting && !isDeleted, isSelected: isSelected)
+        let selection = isDeleted ? selectedTrash : selected
+        let isSelected = selection.contains(note.id)
+        return noteLabel(note, showSelection: !selection.isEmpty, isSelected: isSelected)
             .background(isSelected ? Color.accentColor.opacity(0.10) : .clear)
             .overlay {
                 if isDeleted {
-                    rowHitArea.onTapGesture { activate(note, isDeleted: true) }
+                    HStack(spacing: 0) {
+                        rowHitArea.onTapGesture { activate(note, isDeleted: true) }
+                        rowHitArea.gesture(selectionGesture(for: note, isDeleted: true))
+                    }
+                    .accessibilityHidden(true)
                 } else {
                     GeometryReader { geometry in
                         HStack(spacing: 0) {
@@ -307,17 +362,7 @@ struct ContentView: View {
                                         dragPreview(note, count: ids.count, width: geometry.size.width)
                                     }
                             }
-                            rowHitArea.gesture(
-                                LongPressGesture(minimumDuration: 0.38, maximumDistance: 12)
-                                    .exclusively(before: TapGesture())
-                                    .onEnded { value in
-                                        switch value {
-                                        case .first(true): toggleSelection(note.id)
-                                        case .second: activate(note)
-                                        default: break
-                                        }
-                                    }
-                            )
+                            rowHitArea.gesture(selectionGesture(for: note))
                         }
                     }
                     .accessibilityHidden(true)
@@ -328,8 +373,18 @@ struct ContentView: View {
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { activate(note, isDeleted: isDeleted) }
             .accessibilityActions {
-                if !isDeleted {
-                    Button(isSelected ? "Deselect Note" : "Select Note") { toggleSelection(note.id) }
+                Button(isSelected ? "Deselect Note" : "Select Note") { toggleSelection(note.id, isDeleted: isDeleted) }
+            }
+    }
+
+    private func selectionGesture(for note: Note, isDeleted: Bool = false) -> some Gesture {
+        LongPressGesture(minimumDuration: 0.38, maximumDistance: 12)
+            .exclusively(before: TapGesture())
+            .onEnded { value in
+                switch value {
+                case .first(true): toggleSelection(note.id, isDeleted: isDeleted)
+                case .second: activate(note, isDeleted: isDeleted)
+                default: break
                 }
             }
     }
@@ -404,13 +459,20 @@ struct ContentView: View {
     }
 
     private func activate(_ note: Note, isDeleted: Bool = false) {
-        if selecting && !isDeleted { toggleSelection(note.id) }
-        else { editor = EditorSession(note: note, isDeleted: isDeleted) }
+        if isDeleted ? !selectedTrash.isEmpty : selecting {
+            toggleSelection(note.id, isDeleted: isDeleted)
+        } else {
+            editor = EditorSession(note: note, isDeleted: isDeleted)
+        }
     }
 
-    private func toggleSelection(_ id: UUID) {
+    private func toggleSelection(_ id: UUID, isDeleted: Bool = false) {
         withAnimation(chrome) {
-            if selected.remove(id) == nil { selected.insert(id) }
+            if isDeleted {
+                if selectedTrash.remove(id) == nil { selectedTrash.insert(id) }
+            } else if selected.remove(id) == nil {
+                selected.insert(id)
+            }
         }
     }
 
@@ -474,6 +536,11 @@ struct ContentView: View {
         var note: Note? = nil
         var isDeleted = false
     }
+    private struct TrashDeletion {
+        let ids: Set<UUID>
+        let all: Bool
+    }
+
     private struct Issue: Identifiable {
         let id = UUID()
         let title: String

@@ -106,10 +106,14 @@ final class NotesStore {
     }
 
     func permanentlyDelete(noteID: UUID) throws {
+        try permanentlyDelete(noteIDs: [noteID])
+    }
+
+    func permanentlyDelete(noteIDs: Set<UUID>) throws {
         if let loadError { throw loadError }
         var next = state
-        guard let index = next.recentlyDeleted.firstIndex(where: { $0.id == noteID }) else { return }
-        next.recentlyDeleted.remove(at: index)
+        next.recentlyDeleted.removeAll { noteIDs.contains($0.id) }
+        guard next.recentlyDeleted.count != state.recentlyDeleted.count else { return }
         try persist(next)
     }
 
